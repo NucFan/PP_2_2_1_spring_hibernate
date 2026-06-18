@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.TypedQuery;
 import java.util.List;
+import java.util.stream.Stream;
 
 @Repository
 public class UserDaoImp implements UserDao {
@@ -29,9 +30,18 @@ public class UserDaoImp implements UserDao {
    @Override
    public User getUserByCar(String model, int series) {
       String hql = "from User user where user.car.model = :model and user.car.series = :series";
-      TypedQuery<User> query = sessionFactory.getCurrentSession().createQuery(hql, User.class);
-      query.setParameter("model", model).setParameter("series", series);
-      return query.setMaxResults(1).getSingleResult();
+
+      try(Stream<User> stream = sessionFactory.getCurrentSession().createQuery(hql, User.class)
+              .setParameter("model", model)
+              .setParameter("series", series)
+              .getResultStream()) {
+         return stream.findFirst().orElse(null);
+      }
+
+
+      //      TypedQuery<User> query = sessionFactory.getCurrentSession().createQuery(hql, User.class);
+//      query.setParameter("model", model).setParameter("series", series);
+//      return query.setMaxResults(1).getSingleResult();
    }
 
 }
