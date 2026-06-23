@@ -31,10 +31,10 @@ public class UserDaoImp implements UserDao {
    public User getUserByCar(String model, int series) {
       String hql = "from User user where user.car.model = :model and user.car.series = :series";
 
-      try(Stream<User> stream = sessionFactory.getCurrentSession().createQuery(hql, User.class)
+      Stream<User> stream = sessionFactory.getCurrentSession().createQuery(hql, User.class)
               .setParameter("model", model)
               .setParameter("series", series)
-              .getResultStream()) {
+              .getResultStream();
          return stream.findFirst().orElse(null);
       }
 
@@ -44,4 +44,4 @@ public class UserDaoImp implements UserDao {
 //      return query.setMaxResults(1).getSingleResult();
    }
 
-}
+
